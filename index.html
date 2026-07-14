@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gimnasio Mágico - Terapia Divertida</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Short+Stack&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="kids-hospital-container">
+    
+    <div id="menu-principal" class="kids-screen active">
+        <header class="kids-header">
+            <h1 class="kids-title">🌟 GIMNASIO MÁGICO 🌟</h1>
+            <p class="kids-subtitle">¡Mueve tus manitas y usa tu voz para ganar estrellas de campeones!</p>
+        </header>
+
+        <div class="kids-grid">
+            <div class="kids-card card-yellow">
+                <div class="card-avatar">🧚‍♂️</div>
+                <h3>Escribe con Magia</h3>
+                <p>¡Abre tu manita como una estrella para registrar la letra B en tu cuaderno!</p>
+                <button class="kids-play-btn" onclick="cambiarActividad('señas')">¡ENTRAR!</button>
+            </div>
+            <div class="kids-card card-orange">
+                <div class="card-avatar">🦁</div>
+                <h3>Imita al Animal</h3>
+                <p>¡Rápido! Haz la forma del monito o del león antes de que se duerma el reloj.</p>
+                <button class="kids-play-btn" onclick="cambiarActividad('gimnasia')">¡ENTRAR!</button>
+            </div>
+            <div class="kids-card card-pink">
+                <div class="card-avatar">🐸</div>
+                <h3>Danza de Dedos</h3>
+                <p>Muestra tus deditos saltarines según el número mágico en la pantalla.</p>
+                <button class="kids-play-btn" onclick="cambiarActividad('simon')">¡ENTRAR!</button>
+            </div>
+            <div class="kids-card card-cyan">
+                <div class="card-avatar">🚀</div>
+                <h3>Atrapa la Burbuja</h3>
+                <p>¡Estira tu brazo con cuidado y toca la burbuja azul que flota en el aire!</p>
+                <button class="kids-play-btn" onclick="cambiarActividad('objetivo')">¡ENTRAR!</button>
+            </div>
+            <div class="kids-card card-purple">
+                <div class="card-avatar">🗣️</div>
+                <h3>Eco del Súper Loro</h3>
+                <p>¡Entrena tu lenguaje! Di la palabra mágica en voz alta para ganar medallas.</p>
+                <button class="kids-play-btn" onclick="cambiarActividad('lenguaje')">¡ENTRAR!</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-juego" class="kids-screen">
+        <div class="kids-top-bar">
+            <button class="kids-back-btn" onclick="volverAlMenu()">🏠 Menú Principal</button>
+            <h2 id="titulo-juego-actual" class="kids-game-title">Cargando Terapia...</h2>
+        </div>
+
+        <div id="timer-container" class="kids-timer-container">
+            <div id="timer-bar" class="kids-timer-fill"></div>
+        </div>
+
+        <div class="kids-layout">
+            <div class="kids-video-box">
+                <video id="webcam" autoplay playsinline></video>
+                <canvas id="output_canvas"></canvas>
+                
+                <div id="kids-target-bubble">🎈</div>
+                
+                <div id="status-bubble" class="kids-bubble">¡Buscando tus manos campeonas...!</div>
+            </div>
+
+            <div class="kids-panel-sidebar">
+                
+                <div id="seccion-señas" class="kids-sub-panel">
+                    <p class="kids-instruction-text">Abre bien los 5 deditos estirados frente a la cámara.</p>
+                    <div class="kids-internal-white-card">
+                        <h4 class="notebook-title">📝 Tu Cuaderno de Estrellas:</h4>
+                        <div id="registro" class="notebook-content"></div>
+                        <button id="btn-limpiar" class="kids-danger-action-btn">Borrar Cuaderno</button>
+                    </div>
+                </div>
+
+                <div id="seccion-gimnasia" class="kids-sub-panel">
+                    <p class="kids-instruction-text">¡Pon tu manita igual que el dibujo animado de abajo!</p>
+                    <div class="kids-internal-white-card text-center">
+                        <div id="gimnasia-reto" class="kids-emoji-giant">✋</div>
+                        <p id="gimnasia-texto" class="kids-status-text">¡Estira la palma!</p>
+                        <button id="btn-reset-gimnasia" class="kids-reset-arcade-btn" onclick="forzarReinicioJuego()" style="display: none;">🎈 ¡INTENTAR OTRA VEZ! 🎈</button>
+                    </div>
+                    <div class="kids-score-box box-orange">⭐ ¡Tienes <span id="gimnasia-puntos">0</span> Puntos!</div>
+                </div>
+
+                <div id="seccion-simon" class="kids-sub-panel">
+                    <p class="kids-instruction-text">¡Cuenta bien con tus deditos! Enséñale la cantidad al juego.</p>
+                    <div class="kids-internal-white-card text-center">
+                        <div id="simon-reto" class="kids-number-giant">2</div>
+                        <p id="simon-texto" class="kids-status-text">¡Pon 2 dedos!</p>
+                        <button id="btn-reset-simon" class="kids-reset-arcade-btn" onclick="forzarReinicioJuego()" style="display: none;">🎈 ¡INTENTAR OTRA VEZ! 🎈</button>
+                    </div>
+                    <div class="kids-score-box box-pink">🏆 ¡Racha de <span id="simon-puntos">0</span> aciertos!</div>
+                </div>
+
+                <div id="seccion-objetivo" class="kids-sub-panel">
+                    <p class="kids-instruction-text">Lleva la palma de tu mano al medio del globo flotante.</p>
+                    <div class="kids-internal-white-card text-center">
+                        <div id="objetivo-emoji-side" class="kids-emoji-giant">🎯</div>
+                        <p id="objetivo-texto" class="kids-status-text">¡Estira tu brazo hacia el círculo!</p>
+                        <button id="btn-reset-objetivo" class="kids-reset-arcade-btn" onclick="forzarReinicioJuego()" style="display: none;">🎈 ¡INTENTAR OTRA VEZ! 🎈</button>
+                    </div>
+                    <div class="kids-score-box box-cyan">🚀 ¡Burbujas atrapadas: <span id="objetivo-puntos">0</span>!</div>
+                </div>
+
+                <div id="seccion-lenguaje" class="kids-sub-panel">
+                    <p class="kids-instruction-text">¡Di la palabra en voz alta y clara frente al micrófono!</p>
+                    <div class="kids-internal-white-card text-center">
+                        <div id="lenguaje-reto" class="kids-word-giant">HOLA</div>
+                        <p id="lenguaje-texto" class="kids-status-text">🎤 Escuchando... ¡Tú puedes!</p>
+                        <div id="lenguaje-escuchado" class="kids-heard-text">Escuché: ...</div>
+                        <button id="btn-reset-lenguaje" class="kids-reset-arcade-btn" onclick="forzarReinicioJuego()" style="display: none;">🎈 ¡INTENTAR OTRA VEZ! 🎈</button>
+                    </div>
+                    <div class="kids-score-box box-purple">🗣️ ¡Palabras logradas: <span id="lenguaje-puntos">0</span>!</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
